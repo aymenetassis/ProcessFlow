@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1324">
+  <meta name="description" content="ProcessFlow — interactive operating-systems synchronization simulator with FlowMind.">
+  <title>ProcessFlow — Synchronization Studio</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+  <div class="brand"><img src="/static/processflow.svg" alt="ProcessFlow logo"><div><div class="brandname">Process<span>Flow</span></div><div class="tagline">Understand. Synchronize. Control.</div></div></div>
+  <div class="identity"><div class="status"><i id="statusDot"></i><span id="statusText">STOPPED</span></div><div class="student"><b>TASSIS AYMENE</b><span>&amp;</span><b>HAISSAM IBRAHIM</b><small>OS II · 2026–27</small></div></div>
+</header>
+<main>
+  <section class="title-row"><div><p class="eyebrow">INTERACTIVE SYSTEMS LAB <span>01 / PRODUCER–CONSUMER</span></p><h1>Synchronization, made visible.</h1><p class="lede">Producers generate items. Consumers remove them. Semaphores keep the shared buffer safe.</p></div><div class="lesson"><span class="lesson-icon">↔</span><span><b>Shared resource</b><small>Mutual exclusion protects every operation.</small></span></div></section>
+  <section class="workspace">
+    <div class="visual-panel panel"><div class="panel-heading"><div><span class="section-kicker">LIVE SYSTEM</span><h2>Process map</h2></div><span class="live-chip"><i></i> <span id="liveLabel">READY</span></span></div>
+      <div class="flow-map"><div class="process-column"><div class="lane-label"><span>01</span> PRODUCERS <small>create items</small></div><div id="producers" class="process-list"></div></div><div class="flow-arrow"><span class="arrowline"></span><span class="arrow-caption">insert</span></div>
+      <div class="buffer-wrap"><div class="buffer-title"><span class="buffer-glyph">▤</span><div><b>Bounded buffer</b><small id="bufferCount">0 / 5 slots</small></div><span class="lock">▣</span></div><div id="bufferSlots" class="buffer-slots"></div><div class="buffer-foot"><span><i class="dot empty-dot"></i> Empty</span><span><i class="dot full-dot"></i> Occupied</span><span><i class="dot"></i> Capacity: <b id="capacityLabel">5</b></span></div></div>
+      <div class="flow-arrow incoming"><span class="arrowline"></span><span class="arrow-caption">remove</span></div><div class="process-column"><div class="lane-label"><span>02</span> CONSUMERS <small>use items</small></div><div id="consumers" class="process-list"></div></div></div>
+      <div class="explain"><span>i</span><p>Producers place items into a shared bounded buffer. Consumers remove them. Semaphores coordinate access and prevent overflow, underflow, and races.</p></div>
+      <div class="controls"><div class="button-group"><button id="startBtn" class="btn primary">▶ <span>Start</span></button><button id="pauseBtn" class="btn">Ⅱ <span>Pause</span></button><button id="resumeBtn" class="btn">↻ <span>Resume</span></button><button id="stepBtn" class="btn">▷| <span>Step</span></button><button id="resetBtn" class="btn quiet">↺ <span>Reset</span></button></div><button id="settingsToggle" class="settings-toggle" title="Configure simulation">⚙ <span>Configure</span></button></div>
+      <div id="configPanel" class="config-panel hidden"><label>Producers<input id="cfgProducers" type="number" min="1" max="8"></label><label>Consumers<input id="cfgConsumers" type="number" min="1" max="8"></label><label>Capacity<input id="cfgCapacity" type="number" min="2" max="12"></label><label>Producer delay <small>seconds</small><input id="cfgProdDelay" type="number" min="0.15" max="10" step="0.1"></label><label>Consumer delay <small>seconds</small><input id="cfgConsDelay" type="number" min="0.15" max="10" step="0.1"></label><button id="applyConfig" class="btn primary">Apply &amp; reset</button></div>
+    </div>
+    <aside class="side-column"><div class="stats-panel panel"><div class="panel-heading compact"><div><span class="section-kicker">AT A GLANCE</span><h2>Live statistics</h2></div><span class="refresh">↗ LIVE</span></div><div class="stats-grid"><div class="stat"><span>IN BUFFER</span><b id="statItems">0</b><small>of <span id="statCap">5</span> items</small></div><div class="stat"><span>FREE SLOTS</span><b id="statEmpty">5</b><small>available</small></div><div class="stat"><span>PRODUCED</span><b id="statProduced">0</b><small>total items</small></div><div class="stat"><span>CONSUMED</span><b id="statConsumed">0</b><small>total items</small></div><div class="stat stat-wide"><span>ACTIVE PROCESSES</span><div><b class="green-text" id="activeProducers">0</b><small> producers</small><i>·</i><b class="cyan-text" id="activeConsumers">0</b><small> consumers</small></div></div></div></div>
+    <div class="sync-panel panel"><div class="panel-heading compact"><div><span class="section-kicker">COORDINATION</span><h2>Semaphore state</h2></div><span class="mutex-lock">▣</span></div><div class="semaphore-row"><div class="sem-name"><b>empty</b><small>available slots</small></div><strong id="semEmpty">5</strong><span class="sem-meter"><i id="meterEmpty"></i></span></div><div class="semaphore-row"><div class="sem-name"><b>full</b><small>occupied slots</small></div><strong id="semFull">0</strong><span class="sem-meter cyan-meter"><i id="meterFull"></i></span></div><div class="semaphore-row"><div class="sem-name"><b>mutex</b><small>exclusive access</small></div><strong id="semMutex">1</strong><span class="mutex-state">UNLOCKED</span></div><div class="event-heading"><b>Recent events</b><span>REAL-TIME</span></div><div id="eventLog" class="event-log"></div></div></aside>
+  </section>
+  <section class="bottom-row"><div class="concepts"><span class="concept-label">LEARN THE MODEL</span><span title="A process that creates and inserts an item."><i class="concept-dot producer-dot"></i>Producer</span><span title="A process that removes and uses an item."><i class="concept-dot consumer-dot"></i>Consumer</span><span title="A fixed-capacity shared queue."><i class="concept-dot buffer-dot"></i>Bounded buffer</span><span title="A counter used to coordinate access to a resource."><i class="concept-dot sem-dot"></i>Semaphore</span><span title="The protected code that reads or changes shared data."><i class="concept-dot lock-dot"></i>Critical section</span><span title="Only one process enters the critical section at a time."><i class="concept-dot mutex-dot"></i>Mutual exclusion</span></div><div class="academic">Université Dr Yahia Farès de Médéa <span>·</span> Student-developed educational project</div></section>
+</main>
+<footer><img src="/static/processflow.svg" alt=""><span>ProcessFlow</span><span>Designed and developed by TASSIS AYMENE &amp; HAISSAM IBRAHIM</span><span>Operating Systems II — University Project</span></footer>
+</div>
+<button id="chatFab" class="chat-fab" aria-label="Open FlowMind assistant"><img src="/static/flowmind.svg" alt=""></button>
+<section id="chatWindow" class="chat-window hidden" aria-label="FlowMind chat" aria-live="polite">
+  <header><img src="/static/flowmind.svg" alt=""><div class="chat-brand"><b>FlowMind</b><small>by ProcessFlow · OS tutor</small></div><button id="chatClose" type="button" aria-label="Close chat">×</button></header>
+  <div id="chatMessages" class="chat-messages" role="log" aria-live="polite"><div class="message assistant" lang="en" dir="ltr"><p>Hi, I’m FlowMind. Ask about semaphores, the producer–consumer problem, or what’s happening in this simulation.</p></div></div>
+  <div id="typing" class="typing hidden" aria-live="polite"><i></i><i></i><i></i><span>FlowMind is thinking</span></div>
+  <form id="chatForm"><textarea id="chatInput" rows="1" placeholder="Ask a question or control the simulation…" maxlength="3000" aria-label="Message FlowMind"></textarea><button id="sendBtn" type="submit" aria-label="Send message">↑</button></form>
+  <div class="chat-foot">Live simulation context · Enter to send · Shift+Enter for a new line</div>
+</section>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
